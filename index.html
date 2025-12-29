@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="https://brightplugins.com/wp-content/uploads/2025/01/PDF-Invoices_Icon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>បង្កើតវិក្កយបត្រឥតគិតថ្លៃ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Freehand&family=Kantumruy+Pro:wght@300;400;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Kantumruy Pro", sans-serif;
+        background-color: #f3f4f6;
+      }
+      /* PRINT STYLES */
+      @media print {
+        body {
+          background-color: white !important;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .invoice-box {
+          box-shadow: none !important;
+          margin: 0 auto !important;
+          padding: 0 !important;
+          width: 100% !important;
+        }
+        * {
+          background: none !important;
+          color: #000 !important;
+        }
+        @page {
+          margin: 1cm;
+        }
+      }
+
+      .invoice-box {
+        background: white;
+        max-width: 850px;
+        margin: 20px auto;
+        padding: 40px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        border-radius: 8px;
+      }
+
+      input,
+      textarea {
+        border: none;
+        font-family: inherit;
+        font-size: inherit;
+      }
+    </style>
+  </head>
+  <body class="p-4 md:p-10">
+    <div class="max-w-5xl mx-auto">
+      <!-- Control Panel -->
+      <div
+        class="no-print bg-white p-6 rounded-xl shadow-sm mb-8 flex flex-wrap gap-4 items-center justify-between"
+      >
+        <h1 class="text-2xl font-bold text-blue-600">
+          បង្កើតវិក្កយបត្រ Free
+        </h1>
+        <div class="flex gap-3">
+          <button
+            onclick="window.print()"
+            class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-bold transition flex items-center gap-2"
+          >
+            ទាញយក PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Invoice Body -->
+      <div class="invoice-box print-container" id="invoice">
+        <!-- Header -->
+        <div
+          class="flex justify-between items-start border-b-2 border-blue-100 pb-8 mb-8"
+        >
+          <div>
+            <input
+              type="text"
+              class="text-3xl font-bold text-gray-800 outline-none w-full mb-2"
+              placeholder="ឈ្មោះក្រុមហ៊ុនរបស់អ្នក"
+            />
+            <textarea
+              class="text-gray-500 w-full outline-none resize-none"
+              placeholder="អាសយដ្ឋាន និងលេខទូរស័ព្ទ"
+            ></textarea>
+          </div>
+          <div class="text-right">
+            <h2
+              class="text-4xl font-black text-blue-600 uppercase tracking-wider mb-2"
+            >
+              វិក្កយបត្រ
+            </h2>
+            <div class="grid grid-cols-2 gap-2 text-sm">
+              <span class="text-gray-400">លេខរៀង:</span>
+              <input type="text" class="font-bold text-right" value="INV-001" />
+              <span class="text-gray-400">កាលបរិច្ឆេទ:</span>
+              <input type="date" id="currentDate" class="text-right" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Client Info -->
+        <div class="grid grid-cols-2 gap-12 mb-10">
+          <div>
+            <h3
+              class="text-gray-400 uppercase text-xs font-bold tracking-widest mb-3"
+            >
+              ផ្ញើជូន (Bill To)
+            </h3>
+            <input
+              type="text"
+              class="block w-full font-bold text-gray-700 mb-1 outline-none"
+              placeholder="ឈ្មោះអតិថិជន"
+            />
+            <textarea
+              class="block w-full text-gray-500 text-sm outline-none resize-none"
+              placeholder="អាសយដ្ឋានអតិថិជន"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Items Table -->
+        <table class="w-full mb-10">
+          <thead>
+            <tr class="bg-gray-50 text-gray-600 text-sm uppercase">
+              <th class="py-3 px-4 text-left font-bold w-12">#</th>
+              <th class="py-3 px-4 text-left font-bold">បរិយាយមុខទំនិញ</th>
+              <th class="py-3 px-4 text-center font-bold w-24">បរិមាណ</th>
+              <th class="py-3 px-4 text-right font-bold w-32">តម្លៃរាយ ($)</th>
+              <th class="py-3 px-4 text-right font-bold w-32">សរុប ($)</th>
+            </tr>
+          </thead>
+          <tbody id="itemRows">
+            <tr class="border-b border-gray-100 group">
+              <td class="py-4 px-4 text-gray-400">1</td>
+              <td class="py-4 px-4">
+                <input
+                  type="text"
+                  class="w-full outline-none font-medium text-gray-700"
+                  placeholder="ឈ្មោះទំនិញ ឬសេវាកម្ម"
+                />
+              </td>
+              <td class="py-4 px-4">
+                <input
+                  type="number"
+                  oninput="calculateRow(this)"
+                  class="qty w-full text-center outline-none"
+                  value="1"
+                  min="1"
+                />
+              </td>
+              <td class="py-4 px-4">
+                <input
+                  type="number"
+                  oninput="calculateRow(this)"
+                  class="price w-full text-right outline-none"
+                  value="0.00"
+                  step="0.01"
+                />
+              </td>
+              <td
+                class="py-4 px-4 text-right font-bold text-gray-700 row-total"
+              >
+                0.00
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <button
+          onclick="addRow()"
+          class="no-print mb-8 text-blue-600 font-bold flex items-center gap-2 hover:text-blue-800 transition"
+        >
+          <span
+            class="bg-blue-100 rounded-full w-6 h-6 flex items-center justify-center"
+            >+</span
+          >
+          បន្ថែមមុខទំនិញថ្មី
+        </button>
+        <!-- Totals -->
+        <div class="flex justify-end">
+          <div class="w-64">
+            <div
+              class="flex justify-between py-2 text-gray-600 border-b border-gray-100"
+            >
+              <span>សរុបរង (Subtotal):</span>
+              <span id="subTotal" class="font-bold">$0.00</span>
+            </div>
+            <div
+              class="flex justify-between py-2 text-gray-600 border-b border-gray-100"
+            >
+              <span>បញ្ចុះតម្លៃ (%):</span>
+              <input
+                type="number"
+                id="discount"
+                oninput="calculateGrandTotal()"
+                class="w-16 text-right outline-none"
+                value="0"
+              />
+            </div>
+            <div
+              class="flex justify-between py-4 text-xl text-blue-700 font-black"
+            >
+              <span>សរុបរួម:</span>
+              <span id="grandTotal">$0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Notes -->
+        <div class="mt-20 border-t pt-8">
+          <div class="grid grid-cols-2 gap-8">
+            <div>
+              <h4 class="font-bold text-gray-700 mb-2">កំណត់សម្គាល់៖</h4>
+              <textarea
+                class="w-full text-sm text-gray-500 outline-none resize-none h-20"
+                placeholder="បញ្ចូលព័ត៌មានបន្ថែម..."
+              ></textarea>
+            </div>
+            <div class="flex flex-col items-center justify-center">
+              <div
+                class="w-40 h-1 border-b-2 border-dashed border-gray-300 mb-2"
+              ></div>
+              <span class="text-gray-400 text-sm">ហត្ថលេខា និងត្រា</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.getElementById("currentDate").valueAsDate = new Date();
+
+      function addRow() {
+        const tbody = document.getElementById("itemRows");
+        const rowCount = tbody.rows.length + 1;
+        const row = document.createElement("tr");
+        row.className = "border-b border-gray-100 group";
+        row.innerHTML = `
+            <td class="py-4 px-4 text-gray-400">${rowCount}</td>
+            <td class="py-4 px-4">
+                <input type="text" class="w-full outline-none font-medium text-gray-700" placeholder="ឈ្មោះទំនិញ ឬសេវាកម្ម">
+            </td>
+            <td class="py-4 px-4">
+                <input type="number" oninput="calculateRow(this)" class="qty w-full text-center outline-none" value="1" min="1">
+            </td>
+            <td class="py-4 px-4">
+                <input type="number" oninput="calculateRow(this)" class="price w-full text-right outline-none" value="0.00" step="0.01">
+            </td>
+            <td class="py-4 px-4 text-right font-bold text-gray-700 row-total">0.00</td>
+        `;
+        tbody.appendChild(row);
+      }
+
+      function calculateRow(input) {
+        const row = input.closest("tr");
+        const qty = row.querySelector(".qty").value || 0;
+        const price = row.querySelector(".price").value || 0;
+        const total = parseFloat(qty) * parseFloat(price);
+        row.querySelector(".row-total").textContent = total.toFixed(2);
+        calculateGrandTotal();
+      }
+
+      function calculateGrandTotal() {
+        let subtotal = 0;
+        document
+          .querySelectorAll(".row-total")
+          .forEach((el) => (subtotal += parseFloat(el.textContent)));
+        const discountPercent = document.getElementById("discount").value || 0;
+        const discountAmount = subtotal * (parseFloat(discountPercent) / 100);
+        const total = subtotal - discountAmount;
+        document.getElementById("subTotal").textContent =
+          "$" + subtotal.toFixed(2);
+        document.getElementById("grandTotal").textContent =
+          "$" + total.toFixed(2);
+      }
+    </script>
+  </body>
+</html>
